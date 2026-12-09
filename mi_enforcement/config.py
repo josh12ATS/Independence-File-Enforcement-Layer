@@ -19,7 +19,7 @@ class UnresolvedOpenDecision(Exception):
 class PilotConfig:
     # ---- OPEN decisions (spec section 15): set these before launch ----
     verification_methods: list = field(default_factory=list)
-    # 15.1 e.g. ["device_pin", "voice_match"]. Minimum: device PIN per spec.
+    # 15.1 Configured verification methods; voice match is not an identity factor.
     staff_notification_amount_threshold: Optional[float] = None
     # 15.2 amount above which staff are notified (in addition to the person).
     emergency_911_mode: Optional[str] = None
