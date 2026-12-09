@@ -26,10 +26,16 @@ jobs:
       - name: Run QA agent
         run: python tools/mi_qa_agent.py
 
-      - name: Upload QA report and raw results
+      - name: Run specification auditor
+        if: always()
+        run: python tools/mi_spec_auditor.py
+
+      - name: Upload QA and specification audit reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: mi-enforcement-qa-results
-          path: qa-agent-results/
+          path: |
+            qa-agent-results/
+            spec-audit-results/
           if-no-files-found: warn
