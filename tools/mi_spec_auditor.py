@@ -53,18 +53,28 @@ def audit() -> tuple[list[dict], list[dict]]:
         checks.append({"check": name, "status": status, "note": note})
 
     # Identity assurance
-    voice_evidence = lines_for("mi_enforcement/demo.py", r"voice_match") + lines_for(
-        "mi_enforcement/identity.py", r"voice_match")
-    if voice_evidence:
+    voice_config_evidence = lines_for(
+        "mi_enforcement/demo.py", r"verification_methods\s*=.*voice_match")
+    voice_guard = lines_for(
+        "mi_enforcement/identity.py",
+        r'method\.strip\(\)\.lower\(\)\s*==\s*"voice_match"')
+    if voice_config_evidence:
         add(findings, "ID-001", "HIGH",
             "Voice match remains in the verification-method configuration",
-            "§1.5, §2, §15.1", voice_evidence,
+            "§1.5, §2, §15.1", voice_config_evidence,
             "The spec says voice match is not a standalone verification method; it may only be a risk signal.",
             "Remove voice_match from accepted verification methods and keep any voice comparison in a separate risk-signal path.",
             "high")
-    else:
+    elif voice_guard:
         checked("Voice match excluded from verification-method configuration", "PASS",
-                "No voice_match token found in demo or identity module.")
+                "Demo configuration excludes voice_match and the identity adapter rejects it as a verification method.")
+    else:
+        add(findings, "ID-001", "HIGH",
+            "Voice match is not explicitly excluded from identity verification",
+            "§1.5, §2, §15.1", [],
+            "The spec says voice match is not a standalone verification method; it may only be a risk signal.",
+            "Reject voice_match in the identity adapter and keep voice comparison in a separate risk-signal path.",
+            "medium")
 
     pin_l2 = lines_for("mi_enforcement/demo.py", r"verify\(IdentityLevel\.L2_VERIFIED")
     identity_stub = lines_for("mi_enforcement/identity.py", r"stubbed|hosting runtime")
