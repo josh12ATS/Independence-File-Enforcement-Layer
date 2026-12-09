@@ -36,6 +36,11 @@ class VerificationSession:
         A supporter authenticated as themselves is recorded as a supporter —
         never silently upgraded to the person (spec section 2).
         """
+        if method.strip().lower() == "voice_match":
+            raise ValueError(
+                "Voice match is a risk signal, not an identity verification method."
+            )
+
         self.actor = actor
         self.verified_level = level
         event = VerificationEvent(level=level, method=method, actor=actor, ok=True)
