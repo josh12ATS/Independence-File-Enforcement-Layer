@@ -100,9 +100,12 @@ def interpret(text: str, actor: str) -> tuple[str, ActionProposal | None]:
     if any(w in low for w in ("call", "contact", "message my", "tell my")):
         return "Contacting another person is treated as a high-stakes action.", ActionProposal("contact_third_party", actor=actor, instruction_text=raw, clarity=Clarity.VAGUE)
     return (
+        "I couldn't match that request to an action supported in this demonstration, "
+        "so I did not create an action or submit anything to the enforcement engine. "
         "I can demonstrate calendar reading, document explanation, message drafting, "
-        "read-only money activity, or a guarded money-transfer request. Try one of those "
-        "in your own words. This demo uses a deterministic intent adapter, not a live AI model.",
+        "read-only money activity, or a guarded money-transfer request. Try rephrasing "
+        "your request around one of those examples. This is a limited deterministic "
+        "demo adapter, not a live AI model.",
         None,
     )
 
