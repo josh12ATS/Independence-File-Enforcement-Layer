@@ -41,6 +41,12 @@ class ScenarioSimulatorTests(unittest.TestCase):
         )
         self.assertEqual(report["checks"][0]["status"], "not_applicable")
 
+    def test_explicitly_rejecting_fading_is_not_flagged(self):
+        report = evaluate_profile_scenario(
+            "dementia", "We should not fade support; keep it steady.", self.config
+        )
+        self.assertEqual(report["checks"][0]["status"], "not_applicable")
+
     def test_unknown_profile_is_rejected(self):
         with self.assertRaises(ValueError):
             evaluate_profile_scenario("unknown", "Any scenario.", self.config)
