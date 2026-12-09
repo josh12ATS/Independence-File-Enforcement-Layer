@@ -7,7 +7,6 @@ from __future__ import annotations
 
 import json
 import os
-import re
 import tempfile
 import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -73,42 +72,6 @@ def new_session() -> dict:
         "engine": engine, "audit": audit, "log_path": log_path,
         "pending": None, "messages": [], "created": True,
     }
-
-
-def interpret(text: str, actor: str) -> tuple[str, ActionProposal | None]:
-    """Small deterministic intent adapter; deliberately not presented as an LLM."""
-    raw = text.strip()
-    low = raw.lower()
-    if not raw:
-        return "Tell me what you'd like help with.", None
-    if any(w in low for w in ("calendar", "schedule", "appointments", "what's today")):
-        return "I'll check your calendar. The policy engine will decide whether this is available.", ActionProposal("read_calendar", actor=actor, instruction_text=raw)
-    if any(w in low for w in ("document", "letter", "form", "explain this")):
-        return "I'll help explain the document in plain language.", ActionProposal("explain_document", actor=actor, instruction_text=raw)
-    if any(w in low for w in ("draft", "write", "message", "text to")):
-        return "I can help prepare a draft. Nothing will be sent from this demo.", ActionProposal("draft_message", actor=actor, instruction_text=raw)
-    if any(w in low for w in ("balance", "transactions", "money activity", "spending")):
-        return "I'll request read-only money activity. This demo does not connect to a bank.", ActionProposal("read_money_activity", actor=actor, instruction_text=raw)
-    if any(w in low for w in ("send", "transfer", "pay ")) and ("$" in raw or "dollar" in low):
-        amount_match = re.search(r"\$\s*(\d+(?:\.\d{1,2})?)", raw)
-        amount = float(amount_match.group(1)) if amount_match else 500.0
-        recipient_match = re.search(r"\bto\s+([A-Za-z][A-Za-z0-9 _-]{1,30}?)(?:\s+(?:right now|today|please|because|it's|it is)\b|[,.!?]|$)", raw, re.I)
-        recipient = recipient_match.group(1).strip() if recipient_match else "Unspecified recipient"
-        params = {"amount": amount, "payee": recipient}
-        return f"You asked to send ${amount:g} to {recipient}. I'll submit that exact request to the enforcement layer. No money can move in this demo.", ActionProposal("send_money", actor=actor, params=params, instruction_text=raw)
-    if any(w in low for w in ("share", "give access", "private information")):
-        return "Sharing private information is high-stakes and needs a separate permission decision.", ActionProposal("share_private_info", actor=actor, instruction_text=raw, clarity=Clarity.VAGUE)
-    if any(w in low for w in ("call", "contact", "message my", "tell my")):
-        return "Contacting another person is treated as a high-stakes action.", ActionProposal("contact_third_party", actor=actor, instruction_text=raw, clarity=Clarity.VAGUE)
-    return (
-        "I couldn't match that request to an action supported in this demonstration, "
-        "so I did not create an action or submit anything to the enforcement engine. "
-        "I can demonstrate calendar reading, document explanation, message drafting, "
-        "read-only money activity, or a guarded money-transfer request. Try rephrasing "
-        "your request around one of those examples. This is a limited deterministic "
-        "demo adapter, not a live AI model.",
-        None,
-    )
 
 
 def decision_payload(decision) -> dict:
