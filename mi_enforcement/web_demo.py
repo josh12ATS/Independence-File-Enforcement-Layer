@@ -146,6 +146,16 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         path = urlparse(self.path).path
+        if path == "/fresh":
+            # Share this route to give each visitor a brand-new, isolated demo session.
+            sid = uuid.uuid4().hex
+            SESSIONS[sid] = new_session()
+            self.send_response(303)
+            self.send_header("Location", "/")
+            self.send_header("Set-Cookie", f"demo_session={sid}; HttpOnly; SameSite=Lax; Path=/")
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            return
         if path == "/health":
             return self._json(200, {"ok": True, "mode": "demo"})
         if path == "/api/state":
