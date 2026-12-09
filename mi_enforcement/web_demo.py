@@ -24,6 +24,7 @@ from .identity import VerificationSession
 from .permissions import PermissionStore
 from .safety import AnomalyDetector
 from .stages import StageGate
+from .ai_adapter import interpret_with_ai
 
 ROOT = Path(__file__).resolve().parent.parent
 WEB_DIR = ROOT / "web"
@@ -197,17 +198,23 @@ class Handler(BaseHTTPRequestHandler):
             if not message:
                 return self._json(400, {"error": "Type a message first."}, sid)
             session["messages"].append({"role": "user", "text": message})
-            intro, proposal = interpret(message, actor)
-            if proposal is None:
-                result = {"kind": "info", "message": intro, "requires_confirmation": False}
-            else:
-                try:
+            try:
+                intro, proposal = interpret_with_ai(message, actor, session["messages"])
+                if proposal is None:
+                    result = {"kind": "info", "message": intro, "requires_confirmation": False}
+                else:
                     decision = session["engine"].propose(proposal)
                     result = decision_payload(decision)
-                    result["message"] = intro + "\n\n" + result["message"]
+                    result["message"] = intro + "\\n\\nEnforcement decision: " + result["message"]
                     session["pending"] = result.get("token")
-                except Exception as exc:
-                    result = {"kind": "locked", "message": f"The enforcement layer kept this path locked: {exc}", "requires_confirmation": False}
+            except Exception as exc:
+                # Fail closed: an unavailable AI must never fall back to an
+                # unreviewed action or silently claim the request was handled.
+                result = {
+                    "kind": "locked",
+                    "message": f"I couldn't reach the conversational AI just now, so I did not create or submit an action. {exc}",
+                    "requires_confirmation": False,
+                }
             session["messages"].append({"role": "agent", "text": result["message"], "decision": result["kind"]})
             return self._json(200, {
                 "reply": result, "audit": self._audit_rows(session),
