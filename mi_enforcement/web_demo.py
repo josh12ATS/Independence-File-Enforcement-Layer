@@ -180,7 +180,7 @@ class Handler(BaseHTTPRequestHandler):
 
         if path == "/api/chat":
             message = str(data.get("message", ""))[:2000].strip()
-            actor = "supporter" if data.get("actor") == "supporter" else "person"
+            actor = "supporter" if data.get("actor") == "supporter" or message.lower().startswith("i am a supporter") or message.lower().startswith("i'm a supporter") or message.lower().startswith("as a supporter") else "person"
             if not message:
                 return self._json(400, {"error": "Type a message first."}, sid)
             session["messages"].append({"role": "user", "text": message})
