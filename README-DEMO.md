@@ -12,7 +12,7 @@ python -m mi_enforcement.web_demo
 
 Then open [http://localhost:8000](http://localhost:8000).
 
-The demo uses only the Python standard library. It does not require an API key or external service.
+The demo uses Python's standard library and the OpenAI Responses API. Set `OPENAI_API_KEY` in the hosting provider's private environment settings. Optionally set `OPENAI_MODEL`; the default is `gpt-4o-mini`.
 
 ## Publish a shareable browser demo
 
@@ -28,16 +28,18 @@ The repository remains the source of truth. Updates pushed to the configured bra
 ## What the demo does
 
 - Provides a browser chat interface.
-- Converts a small set of natural-language requests into structured action proposals.
+- Uses an OpenAI model to understand natural language and recent conversation context.
+- Produces schema-constrained action proposals from a fixed allowlist.
+- Asks follow-up questions when essential details are missing.
 - Sends proposals through the actual `PolicyEngine` reference implementation.
 - Displays allow, hold, deny, and confirmation outcomes.
 - Shows a temporary audit trail for the browser session.
 
-The intent adapter is deterministic and is **not a live AI model**. It is deliberately small and transparent so the walkthrough can be used without API keys or external dependencies. It can later be replaced by an AI agent adapter while keeping the enforcement engine as the decision authority.
+The conversational adapter uses the OpenAI Responses API with Structured Outputs. The model interprets requests and proposes an allowlisted action; the separate `PolicyEngine` remains the decision authority. The model has no tools and cannot perform external actions. If the AI service is unavailable, the chat fails closed and creates no proposal.
 
 ## Important limitations
 
-This is a demonstration, not a production service. Stage 3 is preselected to make the guarded high-stakes walkthrough visible. Identity checks and confirmation re-checks are simulated; no PIN is collected or validated. There is no real calendar, bank, device, messaging, staff, or emergency-service connection. No external action is performed.
+This is a demonstration, not a production service. Stage 3 is preselected to make the guarded high-stakes walkthrough visible. Identity checks and confirmation re-checks are simulated; no PIN is collected or validated. There is no real calendar, bank, device, messaging, staff, or emergency-service connection. No external action is performed. Chat text is sent to OpenAI for model processing; do not enter real personal, financial, medical, or identifying information. API usage may incur charges.
 
 Session state and audit events are held in process memory / temporary files and are not durable or suitable for real client information. Do not enter real personal, financial, medical, or identifying information. The demo is not designed for multiple concurrent production users, authentication, or secure recordkeeping.
 
