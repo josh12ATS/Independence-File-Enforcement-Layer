@@ -22,6 +22,7 @@ from .core import (
 from .identity import VerificationSession
 from .permissions import PermissionStore
 from .safety import AnomalyDetector
+from .scenario_simulator import evaluate_profile_scenario
 from .stages import StageGate
 from .ai_adapter import interpret_with_ai
 
@@ -70,7 +71,7 @@ def new_session() -> dict:
     engine = PolicyEngine(config, registry, identity, permissions, audit, safety, stages)
     return {
         "engine": engine, "audit": audit, "log_path": log_path,
-        "pending": None, "messages": [], "created": True,
+        "pending": None, "messages": [], "profile": "idd", "scenario_report": None, "created": True,
     }
 
 
@@ -131,6 +132,8 @@ class Handler(BaseHTTPRequestHandler):
                 "messages": session["messages"],
                 "audit": self._audit_rows(session),
                 "stage": session["engine"].stages.current,
+                "profile": session["profile"],
+                "scenario_report": session["scenario_report"],
                 "mode": "SIMULATED DEMO",
             }, sid)
         if path in ("/", "/index.html"):
@@ -154,6 +157,28 @@ class Handler(BaseHTTPRequestHandler):
             data = json.loads(self.rfile.read(length) or b"{}")
         except (ValueError, json.JSONDecodeError):
             return self._json(400, {"error": "Invalid request"}, sid)
+
+        if path == "/api/profile":
+            profile = str(data.get("profile", "idd")).strip().lower()
+            if profile not in {"idd", "dementia", "tbi"}:
+                return self._json(400, {"error": "Choose IDD, dementia, or TBI."}, sid)
+            session["profile"] = profile
+            session["scenario_report"] = None
+            return self._json(200, {
+                "ok": True, "profile": profile, "scenario_report": None,
+            }, sid)
+
+        if path == "/api/evaluate":
+            scenario = str(data.get("scenario", ""))[:4000].strip()
+            if not scenario:
+                return self._json(400, {"error": "Describe a scenario first."}, sid)
+            report = evaluate_profile_scenario(
+                session["profile"], scenario, session["engine"].config
+            )
+            session["scenario_report"] = report
+            return self._json(200, {
+                "profile": session["profile"], "scenario_report": report,
+            }, sid)
 
         if path == "/api/chat":
             message = str(data.get("message", ""))[:2000].strip()
