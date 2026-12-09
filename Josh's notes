@@ -2,14 +2,15 @@ run#3
 The demo successfully walked through all 10 scenarios, including financial safeguards, supporter permissions, emergency routing, and staged unlocking.
 
 1. Identity verification
-
 The demo records a person as L2_VERIFIED using device_pin.  investigate why whether that actually satisfies the specification's two-factor requirement.
 
 2. Emergency response error!!!!!!!!
-
 The demo says:
 "I'm alerting on-call staff right now and they will call 911."
 
 But the current implementation only generates a routing plan. It doesn't actually contact staff or emergency services.
 THE  AI system tells a client help has been contacted when it hasn't. 
 im attempteing to find out if this is becuse the agent knows its going to call and says it as dont worry type thing or becuse it thinks dialling satisfied ther command even thouh no call has been placed 
+
+when i try to put the script in a web app to try and get a chat bot goining based on the paramiters im met with alot of limitations 
+interpret() in mi_enforcement/web_demo.py is doing the phrase matching. The browser is already keeping a session history, but the AI isn't using that history to understand the conversation.
