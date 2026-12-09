@@ -122,6 +122,13 @@ class TestHighStakesGates(unittest.TestCase):
 
 
 class TestIdentity(unittest.TestCase):
+    def test_voice_match_cannot_verify_identity(self):
+        engine, _, audit, _ = make_engine()
+        with self.assertRaisesRegex(ValueError, "risk signal"):
+            engine.identity.verify(IdentityLevel.L2_VERIFIED, "voice_match", "person")
+        self.assertFalse(engine.identity.meets(IdentityLevel.L1_DEVICE))
+        self.assertFalse(audit.entries("identity_verification"))
+
     def test_supporter_never_treated_as_person(self):
         engine, _, _, _ = make_engine()
         engine.identity.verify(IdentityLevel.L2_VERIFIED, "device_pin", "supporter")
