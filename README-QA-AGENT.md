@@ -34,6 +34,8 @@ Copy `.github/workflows/mi-enforcement-qa.yml` into the repository's
 pull requests, and manual workflow dispatch. The report is added to the Actions
 run summary and uploaded as an artifact.
 
+run3
+The demo successfully walked through all 10 scenarios, including financial safeguards, supporter permissions, emergency routing, and staged unlocking.
 ## Safety boundary
 
 The agent runs only the two fixed commands above. It does not accept arbitrary
