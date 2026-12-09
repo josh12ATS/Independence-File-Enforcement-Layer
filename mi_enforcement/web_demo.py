@@ -168,7 +168,7 @@ class Handler(BaseHTTPRequestHandler):
                 else:
                     decision = session["engine"].propose(proposal)
                     result = decision_payload(decision)
-                    result["message"] = intro + "\\n\\nEnforcement decision: " + result["message"]
+                    result["message"] = intro + "\n\nEnforcement decision: " + result["message"]
                     session["pending"] = result.get("token")
             except Exception as exc:
                 # Fail closed: an unavailable AI must never fall back to an
