@@ -18,6 +18,8 @@ class DemoIntentTests(unittest.TestCase):
     def test_unknown_request_does_not_create_action(self):
         reply, proposal = interpret("Tell me a joke", "person")
         self.assertIsNone(proposal)
+        self.assertIn("couldn’t match", reply)
+        self.assertIn("did not create an action", reply)
         self.assertIn("deterministic", reply)
 
     def test_supporter_actor_is_preserved(self):
