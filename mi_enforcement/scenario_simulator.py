@@ -8,7 +8,6 @@ marked for human review rather than guessed.
 from __future__ import annotations
 
 import re
-from dataclasses import asdict
 from typing import Any
 
 from .trajectories import get_profile, support_intensity
