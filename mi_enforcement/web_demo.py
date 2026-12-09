@@ -226,7 +226,7 @@ class Handler(BaseHTTPRequestHandler):
             if old and os.path.exists(old):
                 os.unlink(old)
             SESSIONS[sid] = new_session()
-            return self._json(200, {"ok": True, "messages": [], "audit": []}, sid)
+            return self._json(200, {"ok": True, "messages": [], "audit": [], "profile": "idd", "scenario_report": None}, sid)
         return self._json(404, {"error": "Not found"}, sid)
 
     @staticmethod
