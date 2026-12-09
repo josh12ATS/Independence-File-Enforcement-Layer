@@ -72,7 +72,17 @@ class StageGate:
         self._last_metrics: dict | None = None
 
     def is_unlocked(self, action) -> bool:
-        return action.stage <= self.current
+        """Fail closed unless the action is in its assigned stage inventory.
+
+        Earlier-stage actions remain available after later stages unlock, but
+        an action is never unlocked by its stage number alone.
+        """
+        if action.stage > self.current:
+            return False
+        stage = self.stages.get(action.stage)
+        if stage is None:
+            return False
+        return action.name in stage.actions
 
     def _criteria_met(self, metrics: dict) -> tuple[bool, str]:
         """Entry criteria, evaluated against measured pilot data."""
