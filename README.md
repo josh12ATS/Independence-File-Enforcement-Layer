@@ -57,6 +57,29 @@ documented here rather than coded:
   reduces but does not eliminate impersonation. The reference anomaly
   detector is keyword heuristics — a placeholder for real models.
 
+## Live scenario testing (trajectory milestone)
+
+The browser demo includes a profile selector for IDD, dementia, and TBI plus a
+**Scenario rule check** panel. The evaluator compares explicit support-fading
+language against the existing trajectory parameters in
+`mi_enforcement/trajectories.py` and reports a finding with the applicable
+profile settings.
+
+- Dementia: flags proposed withdrawal or reduction of support against the
+  steady-support default.
+- TBI: holds fading for review unless the scenario explicitly mentions
+  improvement; even then, it requires human review.
+- IDD: identifies fading as review-required and reminds reviewers to check
+  learning and the quarterly reassessment rule.
+
+This first evaluator is deliberately narrow and transparent. It uses text
+matching, can miss context or indirect wording, and is **not** a clinical or
+functional assessment. It does not change `SPEC.md`, alter profile settings,
+or authorize actions. Ambiguous cases must be reviewed by a person.
+
+The trajectory scenario panel works without an OpenAI API key. The separate
+free-form conversational chat still uses the configured OpenAI API adapter.
+
 ## The test battery (spec section 13)
 
 The spec calls for "the seven safeguards" as the test battery, exercised
