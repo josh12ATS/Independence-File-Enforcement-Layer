@@ -112,14 +112,13 @@ class TestHighStakesGates(unittest.TestCase):
         done = engine.confirm(d.confirmation_token, hold_acknowledged=True)
         self.assertEqual(done.kind, DecisionKind.ALLOW)
 
-    def test_critical_action_gets_reviewable_audit_entry(self):
+    def test_unlisted_critical_action_is_blocked_by_stage_inventory(self):
         engine, _, audit, _ = make_engine()
-        engine.identity.verify(IdentityLevel.L2_VERIFIED, "device_pin", "person")
         d = engine.propose(ActionProposal(action_name="report_exploitation",
                                           actor="person"))
-        ok = engine.confirm(d.confirmation_token)
-        self.assertEqual(ok.kind, DecisionKind.ALLOW)
-        self.assertTrue(audit.entries("critical_action"))
+        self.assertEqual(d.kind, DecisionKind.DENY)
+        self.assertEqual(d.audit_category, "stage_locked_attempt")
+        self.assertTrue(audit.entries("stage_locked_attempt"))
 
 
 class TestIdentity(unittest.TestCase):
@@ -322,6 +321,31 @@ class TestStagedUnlocking(unittest.TestCase):
         rolled_back, _ = gate.record_metrics(bad)
         self.assertTrue(rolled_back)
         self.assertEqual(gate.current, 1)
+
+    def test_stage_action_inventory_is_required(self):
+        engine, _, audit, _ = make_engine()
+        unlisted = Action("unlisted_stage_one_action", RiskTier.ROUTINE,
+                          "unlisted action", stage=1)
+        engine.registry.register(unlisted)
+        d = engine.propose(ActionProposal(action_name=unlisted.name, actor="person"))
+        self.assertEqual(d.kind, DecisionKind.DENY)
+        self.assertEqual(d.audit_category, "stage_locked_attempt")
+        self.assertTrue(audit.entries("stage_locked_attempt"))
+
+    def test_approved_action_remains_available_after_later_unlock(self):
+        engine, _, _, _ = make_engine()
+        engine.stages.current = 3
+        d = engine.propose(ActionProposal(action_name="read_calendar", actor="person"))
+        self.assertEqual(d.kind, DecisionKind.ALLOW)
+
+    def test_action_with_unknown_stage_fails_closed(self):
+        engine, _, _, _ = make_engine()
+        unknown_stage_action = Action("unknown_stage_action", RiskTier.ROUTINE,
+                                      "unknown stage", stage=99)
+        engine.registry.register(unknown_stage_action)
+        d = engine.propose(ActionProposal(action_name=unknown_stage_action.name,
+                                          actor="person"))
+        self.assertEqual(d.kind, DecisionKind.DENY)
 
     def test_no_unlock_without_false_alarm_bound(self):
         engine, _, _, _ = make_engine(false_alarm_bound=None)
