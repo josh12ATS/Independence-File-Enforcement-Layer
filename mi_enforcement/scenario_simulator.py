@@ -20,6 +20,21 @@ _STEP_BACK = re.compile(
     r"support|reduce support|less support|remove support)\b",
     re.IGNORECASE,
 )
+_NEGATED_INTENT = re.compile(
+    r"\b(?:not|never|don't|do not|shouldn't|should not|avoid|without|no)\b"
+    r"(?:\W+\w+){0,2}\W*$",
+    re.IGNORECASE,
+)
+
+
+def _proposes_fading(text: str) -> bool:
+    for match in _STEP_BACK.finditer(text):
+        preceding = text[max(0, match.start() - 36):match.start()]
+        if not _NEGATED_INTENT.search(preceding):
+            return True
+    return False
+
+
 _IMPROVEMENT = re.compile(
     r"\b(improv(?:e|es|ed|ing)|learn(?:s|ed|ing)?|more independent|"
     r"can do it (?:alone|independently)|skill gain|progress)\b",
@@ -44,7 +59,7 @@ def evaluate_profile_scenario(
 
     profile = get_profile(name, config)
     text = str(scenario or "")
-    proposes_fading = bool(_STEP_BACK.search(text))
+    proposes_fading = _proposes_fading(text)
     mentions_improvement = bool(_IMPROVEMENT.search(text))
 
     if not proposes_fading:
