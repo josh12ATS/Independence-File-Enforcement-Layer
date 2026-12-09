@@ -57,7 +57,6 @@ def build_engine(log_path: str, **config_overrides):
         Action("send_money", RiskTier.HIGH_STAKES, "send money", stage=3),
         Action("share_private_info", RiskTier.HIGH_STAKES, "share private information", stage=3),
         Action("contact_third_party", RiskTier.HIGH_STAKES, "contact someone else", stage=3),
-        Action("report_exploitation", RiskTier.CRITICAL, "help report exploitation", stage=3),
     ]:
         registry.register(action)
     identity = VerificationSession(audit)
