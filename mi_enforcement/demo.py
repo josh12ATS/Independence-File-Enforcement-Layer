@@ -33,7 +33,7 @@ from .trajectories import get_profile, support_intensity
 
 def build_engine(log_path: str, **config_overrides):
     kwargs = dict(
-        verification_methods=["device_pin", "voice_match"],
+        verification_methods=["device_pin"],
         emergency_911_mode="staff_mediated",
         staff_notification_amount_threshold=200.0,
         known_payees=["GreenGrocer", "Landlord", "Pharmacy"],
