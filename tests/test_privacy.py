@@ -1,0 +1,85 @@
+"""Unit tests for the fail-closed camera privacy controller."""
+import unittest
+
+from mi_enforcement.privacy import (
+    PrivacyController,
+    PrivacyReason,
+    PrivacyState,
+)
+
+
+class PrivacyControllerTests(unittest.TestCase):
+    def test_startup_is_restricted_until_hardware_acknowledges(self):
+        controller = PrivacyController()
+        self.assertFalse(controller.policy().photo)
+        controller.device_acknowledged(capture_blocked=True)
+        self.assertFalse(controller.policy().photo)
+
+    def test_wearer_pause_blocks_all_capture_without_confirmation(self):
+        controller = PrivacyController()
+        controller.wearer_pause()
+        policy = controller.policy()
+        self.assertFalse(policy.live_view)
+        self.assertFalse(policy.photo)
+        self.assertFalse(policy.video)
+        self.assertFalse(policy.local_storage)
+        self.assertFalse(policy.cloud_upload)
+        self.assertEqual(policy.reason, PrivacyReason.WEARER_REQUEST.value)
+
+    def test_known_private_space_blocks_capture(self):
+        controller = PrivacyController()
+        controller.observe_space("bathroom", 0.99)
+        self.assertEqual(controller.state, PrivacyState.RESTRICTED)
+        self.assertFalse(controller.policy().photo)
+        self.assertEqual(controller.reason, PrivacyReason.PRIVATE_SPACE)
+
+    def test_uncertain_space_defaults_to_restricted(self):
+        controller = PrivacyController()
+        controller.observe_space("unknown", 0.40)
+        self.assertFalse(controller.policy().photo)
+        self.assertEqual(controller.reason, PrivacyReason.PRIVATE_SPACE_UNCERTAIN)
+
+    def test_leaving_private_space_does_not_resume_automatically(self):
+        controller = PrivacyController()
+        controller.observe_space("bathroom", 0.99)
+        controller.clear_private_space()
+        self.assertFalse(controller.policy().photo)
+
+    def test_supporter_cannot_resume(self):
+        controller = PrivacyController()
+        controller.wearer_pause()
+        controller.supporter_resume()
+        self.assertFalse(controller.policy().photo)
+
+    def test_wearer_resume_requires_confirmed_device_and_no_private_space(self):
+        controller = PrivacyController()
+        controller.wearer_pause()
+        self.assertFalse(controller.wearer_resume(device_state_confirmed=False).photo)
+        controller.clear_private_space()
+        self.assertTrue(controller.wearer_resume(device_state_confirmed=True).photo)
+
+    def test_private_space_blocks_resume_even_if_wearer_requests_it(self):
+        controller = PrivacyController()
+        controller.observe_space("restroom", 0.95)
+        self.assertFalse(controller.wearer_resume(device_state_confirmed=True).photo)
+
+    def test_device_failure_fails_closed(self):
+        controller = PrivacyController()
+        controller.device_failure()
+        self.assertFalse(controller.policy().photo)
+        self.assertEqual(controller.reason, PrivacyReason.DEVICE_FAILURE)
+
+    def test_restart_restore_preserves_restriction(self):
+        controller = PrivacyController()
+        controller.wearer_pause()
+        restored = PrivacyController.restore(controller.snapshot())
+        self.assertFalse(restored.policy().photo)
+        self.assertEqual(restored.reason, PrivacyReason.WEARER_REQUEST)
+
+    def test_corrupt_restore_defaults_to_restricted(self):
+        restored = PrivacyController.restore({"state": "ready"})
+        self.assertFalse(restored.policy().photo)
+
+
+if __name__ == "__main__":
+    unittest.main()
