@@ -72,15 +72,25 @@ class PrivacyController:
             reason=self.reason.value,
         )
 
-    def wearer_pause(self, scope: str = "all") -> CapturePolicy:
+    def wearer_pause(self) -> CapturePolicy:
         """Honor wearer privacy commands immediately; no confirmation needed."""
-        if scope not in {"all", "photo", "video"}:
-            scope = "all"
-        # A pause command always wins over any narrower scope.
         self.state = PrivacyState.RESTRICTED
         self.reason = PrivacyReason.WEARER_REQUEST
         self.device_state_confirmed = False
         return self.policy()
+
+    def handle_wearer_command(self, command: str) -> CapturePolicy | None:
+        """Recognize direct privacy commands; return None for unrelated speech."""
+        normalized = " ".join(command.lower().strip().split())
+        pause_phrases = (
+            "don't take pictures", "do not take pictures",
+            "don't take a picture", "do not take a picture",
+            "stop taking pictures", "stop recording", "privacy mode",
+            "camera off", "no photos", "stop the camera",
+        )
+        if any(phrase in normalized for phrase in pause_phrases):
+            return self.wearer_pause()
+        return None
 
     def observe_space(self, label: str, confidence: float) -> CapturePolicy:
         """Restrict in known or possibly private spaces; never capture to classify."""
