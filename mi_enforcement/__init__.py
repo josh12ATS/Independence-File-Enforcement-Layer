@@ -31,6 +31,7 @@ from .safety import (
 )
 from .trajectories import TrajectoryProfile, get_profile, support_intensity
 from .stages import Stage, StageGate
+from .privacy import CapturePolicy, PrivacyController, PrivacyReason, PrivacyState
 
 __all__ = [
     "Action", "ActionProposal", "ActionRegistry", "Clarity", "Decision",
@@ -39,5 +40,6 @@ __all__ = [
     "VerificationSession", "PermissionStore", "Grant", "AuditLog",
     "AnomalyDetector", "ExploitationFlag", "EmergencyRouter",
     "FraudReportingFlow", "FraudReportState", "TrajectoryProfile", "get_profile",
-    "support_intensity", "Stage", "StageGate",
+    "support_intensity", "Stage", "StageGate", "CapturePolicy",
+    "PrivacyController", "PrivacyReason", "PrivacyState",
 ]
