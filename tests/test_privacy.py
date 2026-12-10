@@ -26,6 +26,16 @@ class PrivacyControllerTests(unittest.TestCase):
         self.assertFalse(policy.cloud_upload)
         self.assertEqual(policy.reason, PrivacyReason.WEARER_REQUEST.value)
 
+    def test_direct_wearer_command_blocks_capture(self):
+        controller = PrivacyController()
+        result = controller.handle_wearer_command("Please don't take pictures")
+        self.assertIsNotNone(result)
+        self.assertFalse(result.photo)
+
+    def test_unrelated_speech_is_not_treated_as_privacy_command(self):
+        controller = PrivacyController()
+        self.assertIsNone(controller.handle_wearer_command("What time is it?"))
+
     def test_known_private_space_blocks_capture(self):
         controller = PrivacyController()
         controller.observe_space("bathroom", 0.99)
