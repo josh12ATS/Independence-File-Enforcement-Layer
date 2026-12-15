@@ -47,8 +47,10 @@ class PrivacyController:
     """
 
     _PRIVATE_SPACE_LABELS = {
-        "bathroom", "restroom", "toilet", "shower", "changing_room",
-        "medical_exam", "personal_care", "private_area",
+        "bathroom", "restroom", "washroom", "toilet", "shower",
+        "changing_room", "changing_area", "bedroom", "sleeping_area",
+        "medical_exam", "medical_treatment", "clinic_exam_room",
+        "personal_care", "dressing", "bathing", "private_area",
     }
 
     def __init__(self) -> None:
@@ -85,8 +87,9 @@ class PrivacyController:
         pause_phrases = (
             "don't take pictures", "do not take pictures",
             "don't take a picture", "do not take a picture",
-            "stop taking pictures", "stop recording", "privacy mode",
-            "camera off", "no photos", "stop the camera",
+            "stop taking pictures", "stop taking photos", "stop recording",
+            "privacy mode", "camera off", "turn the camera off", "no photos",
+            "don't capture this", "do not capture this", "i want privacy",
         )
         if any(phrase in normalized for phrase in pause_phrases):
             return self.wearer_pause()
@@ -94,8 +97,14 @@ class PrivacyController:
 
     def observe_space(self, label: str, confidence: float) -> CapturePolicy:
         """Restrict in known or possibly private spaces; never capture to classify."""
-        normalized = label.strip().lower().replace(" ", "_")
-        if normalized in self._PRIVATE_SPACE_LABELS or confidence < 0.80:
+        normalized = label.strip().lower().replace(" ", "_").replace("-", "_")
+        try:
+            score = float(confidence)
+        except (TypeError, ValueError):
+            score = 0.0
+        if not 0.0 <= score <= 1.0:
+            score = 0.0
+        if normalized in self._PRIVATE_SPACE_LABELS or score < 0.80:
             self.private_space_active = True
             self.state = PrivacyState.RESTRICTED
             self.device_state_confirmed = False
