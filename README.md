@@ -40,6 +40,7 @@ Standard library only. No dependencies, no network, no credentials.
 | `safety.py` | 1.3 (evidence levels), 4 (anomaly hold), 10 (emergency routing), 11 (fraud reporting) |
 | `trajectories.py` | 8 (IDD / dementia / TBI parameterization) |
 | `stages.py` | 14 (staged unlocking, entry criteria, rollback) |
+| `privacy.py` | Context-aware camera privacy, wearer pause/resume, private-space restrictions, fail-closed device state |
 | `demo.py` | 13 (the test battery, as runnable scenarios) |
 
 Sections 7 (memory/deletion honest limits), 9 (legal compliance), and 12
@@ -79,6 +80,12 @@ or authorize actions. Ambiguous cases must be reviewed by a person.
 
 The trajectory scenario panel works without an OpenAI API key. The separate
 free-form conversational chat still uses the configured OpenAI API adapter.
+
+## Camera privacy parameter extension
+
+The `mi_enforcement/privacy.py` module adds a fail-closed privacy state machine for camera-enabled assistive devices. It defaults to restricted capture, recognizes direct wearer privacy commands, blocks capture in private or uncertain spaces, prevents supporters from resuming capture, and requires a wearer-authorized resume plus verified device state.
+
+This is policy logic only. It does not control Meta glasses by itself. A device-specific adapter must enforce the requested camera state and confirm the result; the conversational model must never claim the camera is off based only on a command being sent. The module's regression tests are in `tests/test_privacy.py`.
 
 ## The test battery (spec section 13)
 
