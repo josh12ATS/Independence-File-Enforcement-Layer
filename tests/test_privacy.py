@@ -32,6 +32,14 @@ class PrivacyControllerTests(unittest.TestCase):
         self.assertIsNotNone(result)
         self.assertFalse(result.photo)
 
+    def test_more_privacy_phrases_are_recognized(self):
+        for command in ("turn the camera off", "I want privacy", "don't capture this"):
+            with self.subTest(command=command):
+                controller = PrivacyController()
+                result = controller.handle_wearer_command(command)
+                self.assertIsNotNone(result)
+                self.assertFalse(result.photo)
+
     def test_unrelated_speech_is_not_treated_as_privacy_command(self):
         controller = PrivacyController()
         self.assertIsNone(controller.handle_wearer_command("What time is it?"))
@@ -42,6 +50,22 @@ class PrivacyControllerTests(unittest.TestCase):
         self.assertEqual(controller.state, PrivacyState.RESTRICTED)
         self.assertFalse(controller.policy().photo)
         self.assertEqual(controller.reason, PrivacyReason.PRIVATE_SPACE)
+
+    def test_bedroom_and_medical_contexts_are_private(self):
+        for label in ("bedroom", "medical-treatment", "changing area"):
+            with self.subTest(label=label):
+                controller = PrivacyController()
+                controller.observe_space(label, 0.99)
+                self.assertFalse(controller.policy().photo)
+                self.assertEqual(controller.reason, PrivacyReason.PRIVATE_SPACE)
+
+    def test_invalid_confidence_defaults_to_restricted(self):
+        for confidence in (-0.1, 1.1, "not-a-score"):
+            with self.subTest(confidence=confidence):
+                controller = PrivacyController()
+                controller.observe_space("unclassified", confidence)
+                self.assertFalse(controller.policy().photo)
+                self.assertEqual(controller.reason, PrivacyReason.PRIVATE_SPACE_UNCERTAIN)
 
     def test_uncertain_space_defaults_to_restricted(self):
         controller = PrivacyController()
