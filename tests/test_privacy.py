@@ -88,14 +88,29 @@ class PrivacyControllerTests(unittest.TestCase):
     def test_wearer_resume_requires_confirmed_device_and_no_private_space(self):
         controller = PrivacyController()
         controller.wearer_pause()
-        self.assertFalse(controller.wearer_resume(device_state_confirmed=False).photo)
+        self.assertFalse(controller.wearer_resume(
+            actor="wearer", device_state_confirmed=False
+        ).photo)
         controller.clear_private_space()
-        self.assertTrue(controller.wearer_resume(device_state_confirmed=True).photo)
+        self.assertTrue(controller.wearer_resume(
+            actor="wearer", device_state_confirmed=True
+        ).photo)
+
+    def test_supporter_cannot_call_resume_path(self):
+        controller = PrivacyController()
+        controller.wearer_pause()
+        controller.clear_private_space()
+        result = controller.wearer_resume(
+            actor="supporter", device_state_confirmed=True
+        )
+        self.assertFalse(result.photo)
 
     def test_private_space_blocks_resume_even_if_wearer_requests_it(self):
         controller = PrivacyController()
         controller.observe_space("restroom", 0.95)
-        self.assertFalse(controller.wearer_resume(device_state_confirmed=True).photo)
+        self.assertFalse(controller.wearer_resume(
+            actor="wearer", device_state_confirmed=True
+        ).photo)
 
     def test_device_failure_fails_closed(self):
         controller = PrivacyController()
