@@ -132,9 +132,11 @@ class PrivacyController:
         self.reason = PrivacyReason.DEVICE_FAILURE
         return self.policy()
 
-    def wearer_resume(self, *, device_state_confirmed: bool) -> CapturePolicy:
-        """Only the wearer can resume, and only outside private-space restrictions."""
-        if self.private_space_active or not device_state_confirmed:
+    def wearer_resume(
+        self, *, actor: str = "unknown", device_state_confirmed: bool
+    ) -> CapturePolicy:
+        """Resume only on an authenticated wearer request and verified device state."""
+        if actor != "wearer" or self.private_space_active or not device_state_confirmed:
             self.state = PrivacyState.RESTRICTED
             self.device_state_confirmed = False
             return self.policy()
